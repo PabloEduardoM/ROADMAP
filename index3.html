@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>A Jornada do Analista de Dados Medieval</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #0b0715;
+      --bg-card: #171026;
+      --accent: #f4c96a;
+      --accent-soft: #f8e3a5;
+      --accent-strong: #ffb341;
+      --text-main: #f7f4ec;
+      --text-muted: #b8b0c4;
+      --danger: #e0564a;
+      --success: #27ae60;
+      --radius-xl: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Montserrat", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(244,201,106,0.14), transparent 55%),
+        radial-gradient(circle at bottom, rgba(66,40,120,0.7), #05030a 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1150px;
+      background: linear-gradient(135deg, rgba(13,8,28,0.95), rgba(30,15,58,0.98));
+      border-radius: 26px;
+      border: 1px solid rgba(244,201,106,0.35);
+      box-shadow:
+        0 0 45px rgba(0,0,0,0.8),
+        0 0 70px rgba(244,201,106,0.18);
+      padding: 20px 20px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 8% 20%, rgba(244,201,106,0.12) 0, transparent 45%),
+        radial-gradient(circle at 90% 80%, rgba(111,207,151,0.12) 0, transparent 50%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .app-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .crest {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(244,201,106,0.45), transparent 68%);
+      box-shadow: 0 0 20px rgba(244,201,106,0.65);
+      flex-shrink: 0;
+    }
+
+    .crest span {
+      font-family: "Cinzel", serif;
+      font-size: 22px;
+      font-weight: bold;
+      color: var(--bg-dark);
+    }
+
+    .title-block h1 {
+      font-family: "Cinzel", serif;
+      font-size: 24px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .tagline {
+      font-size: 12px;
+      color: var(--accent-soft);
+      margin-top: 4px;
+    }
+
+    .top-actions {
+      margin-left: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, #f4c96a, #ffb341);
+      color: #2b1605;
+      padding: 8px 18px;
+      font-weight: 700;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      box-shadow: 0 0 18px rgba(244,201,106,0.8);
+      text-transform: uppercase;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px) scale(1.02);
+    }
+
+    .btn-ghost {
+      border-radius: 999px;
+      border: 1px solid rgba(244,201,106,0.5);
+      background: transparent;
+      color: var(--accent-soft);
+      font-size: 11px;
+      padding: 4px 12px;
+      cursor: pointer;
+      backdrop-filter: blur(3px);
+    }
+
+    .btn-ghost.mode.on {
+      background: rgba(244,201,106,0.18);
+      box-shadow: 0 0 10px rgba(244,201,106,0.5);
+    }
+
+    .progress-wrapper {
+      margin-bottom: 18px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-bar {
+      position: relative;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(5,3,10,0.8);
+      overflow: hidden;
+      border: 1px solid rgba(244,201,106,0.45);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f4c96a, #ffb341);
+      box-shadow: 0 0 16px rgba(244,201,106,0.9);
+      transition: width 0.3s ease-out;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .top-actions {
+        margin-left: 0;
+        align-items: flex-start;
+      }
+    }
+
+    /* Lateral das semanas */
+    .sidebar {
+      background: rgba(10,6,24,0.95);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(244,201,106,0.3);
+      padding: 12px;
+      box-shadow: 0 0 18px rgba(0,0,0,0.7);
+    }
+
+    .sidebar-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent-soft);
+      margin-bottom: 8px;
+    }
+
+    .week-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .week-item {
+      border-radius: 13px;
+      padding: 8px 9px;
+      background: rgba(34,22,66,0.85);
+      border: 1px solid rgba(244,201,106,0.2);
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .week-item:hover {
+      border-color: rgba(244,201,106,0.45);
+      box-shadow: 0 0 12px rgba(244,201,106,0.25);
+    }
+
+    .week-item.active {
+      background: radial-gradient(circle at top left, rgba(244,201,106,0.3), rgba(34,22,66,0.95));
+      border-color: var(--accent-strong);
+      box-shadow: 0 0 16px rgba(244,201,106,0.5);
+    }
+
+    .week-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent-soft);
+    }
+
+    .week-title {
+      font-weight: 600;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .week-status {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.25);
+      white-space: nowrap;
+    }
+
+    .week-status.done {
+      border-color: rgba(39,174,96,0.8);
+      color: var(--success);
+    }
+    .week-status.locked {
+      border-color: rgba(224,86,74,0.8);
+      color: var(--danger);
+    }
+    .week-status.active {
+      border-color: rgba(244,201,106,0.8);
+      color: var(--accent-soft);
+    }
+
+    /* Personagem pixel art + painel do herói */
+    .hero-card {
+      margin-top: 10px;
+      border-radius: var(--radius-xl);
+      padding: 10px;
+      border: 1px dashed rgba(244,201,106,0.4);
+      background: rgba(7,4,20,0.9);
+      font-size: 11px;
+    }
+
+    .hero-avatar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .hero-sprite {
+      width: 42px;
+      height: 42px;
+      border-radius: 4px;
+      image-rendering: pixelated;
+      position: relative;
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
+
+    .hero-sprite::before,
+    .hero-sprite::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      image-rendering: pixelated;
+    }
+
+    .hero-sprite {
+    width: 64px;
+    height: 64px;
+    border-radius: 6px;
+    image-rendering: pixelated;
+    object-fit: contain;
+    background: #05030a;
+    box-shadow:
+      0 0 10px rgba(0,0,0,0.8),
+      0 0 12px rgba(244,201,106,0.5);
+    border: 2px solid rgba(244,201,106,0.6);
+    }
+
+
+
+    .hero-avatar-label {
+      font-size: 11px;
+      color: var(--accent-soft);
+    }
+
+    .hero-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .hero-tag {
+      border-radius: 999px;
+      border: 1px solid rgba(244,201,106,0.4);
+      padding: 3px 8px;
+      font-size: 10px;
+      color: var(--accent-soft);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .hero-quote {
+      margin-top: 6px;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+
+    .hero-name {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .hero-name label {
+      font-size: 10px;
+      color: var(--accent-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hero-name input {
+      border-radius: 999px;
+      border: 1px solid rgba(244,201,106,0.5);
+      background: rgba(5,3,10,0.9);
+      color: var(--text-main);
+      font-size: 11px;
+      padding: 5px 9px;
+      outline: none;
+    }
+
+    .hero-name input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Área principal */
+    .main-panel {
+      background: rgba(11,7,28,0.96);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(244,201,106,0.32);
+      padding: 14px 16px 18px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.7);
+    }
+
+    .main-header {
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(244,201,106,0.25);
+      padding-bottom: 8px;
+    }
+
+    .mission-week {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent-soft);
+      margin-bottom: 3px;
+    }
+
+    .mission-title {
+      font-family: "Cinzel", serif;
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .mission-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent-soft);
+      margin: 10px 0 4px;
+    }
+
+    .mission-body {
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .objectives-list {
+      list-style: none;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .objectives-list li {
+      margin: 3px 0;
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .objectives-list input {
+      margin-top: 2px;
+    }
+
+    .resources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .resource-box {
+      background: rgba(23,14,52,0.95);
+      border-radius: 14px;
+      border: 1px solid rgba(244,201,106,0.3);
+      padding: 8px 9px;
+    }
+
+    .resource-box h4 {
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: var(--accent-soft);
+    }
+
+    .resource-box ul {
+      list-style: none;
+    }
+
+    .resource-box li {
+      margin-bottom: 4px;
+    }
+
+    .resource-box a {
+      color: var(--accent-soft);
+      text-decoration: none;
+    }
+
+    .resource-box a:hover {
+      text-decoration: underline;
+    }
+
+    .boss-line {
+      font-size: 12px;
+      color: var(--accent-strong);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn-small {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(244,201,106,0.6);
+      background: rgba(244,201,106,0.08);
+      color: var(--accent-soft);
+      cursor: pointer;
+    }
+
+    .btn-small.secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border-style: dashed;
+    }
+
+    .btn-small:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status-line {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Modal de quiz */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(135deg, rgba(8,5,22,0.98), rgba(27,15,54,0.98));
+      border-radius: 22px;
+      padding: 14px 16px 12px;
+      border: 1px solid rgba(244,201,106,0.45);
+      box-shadow: 0 0 38px rgba(0,0,0,0.9);
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-family: "Cinzel", serif;
+      font-size: 16px;
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .quiz-intro {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .quiz-question {
+      margin-bottom: 8px;
+      padding: 7px 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(244,201,106,0.3);
+      background: rgba(255,255,255,0.02);
+      font-size: 12px;
+    }
+
+    .quiz-question h5 {
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: var(--accent-soft);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .quiz-options label {
+      cursor: pointer;
+    }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-result {
+      font-size: 12px;
+    }
+
+    .quiz-result.success {
+      color: var(--success);
+    }
+
+    .quiz-result.fail {
+      color: var(--danger);
+    }
+
+    .btn-quiz {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #f4c96a, #ffb341);
+      color: #2b1605;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-inner">
+      <header>
+        <div class="crest"><span>AD</span></div>
+        <div class="title-block">
+          <h1>A Jornada do Analista de Dados</h1>
+          <div class="subtitle">Transforme 8 semanas de estudo em uma campanha épica no reino dos dados.</div>
+          <div class="tagline">Conclua missões, estude com vídeos e PDFs, enfrente desafios e ganhe XP.</div>
+        </div>
+        <div class="top-actions">
+          <button class="btn-primary" id="btnIniciar">
+            Iniciar jornada
+          </button>
+          <button class="btn-ghost mode" id="btnHardcore">
+            Modo Hardcore: OFF
+          </button>
+          <button class="btn-ghost" id="btnReset">
+            Reiniciar progresso
+          </button>
+        </div>
+      </header>
+
+      <section class="progress-wrapper">
+        <div class="progress-header">
+          <span id="progressText">Progresso: 0/8 semanas concluídas</span>
+          <span id="xpText">XP total: 0</span>
+          <span id="modeText">Modo: Normal</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </section>
+
+      <section class="layout">
+        <!-- Lateral -->
+        <aside class="sidebar">
+          <div class="sidebar-title">Linha do tempo da jornada</div>
+          <div class="week-list" id="weekList"></div>
+
+          <div class="hero-card">
+            <div class="hero-avatar">
+              <img
+                class="hero-sprite"
+                id="heroSprite"
+                src="img/hero_level1.png"
+                alt="Herói em pixel art"
+              />
+              <div class="hero-avatar-label" id="heroAvatarLabel">
+                Aventureiro pixelado – Nível 1
+              </div>
+            </div>
+
+
+            <div class="hero-row">
+              <span id="heroLevel">Nível 1 – Aventureiro Iniciante</span>
+              <span id="heroXpRange">0 / 800 XP</span>
+            </div>
+            <div class="hero-tags">
+              <span class="hero-tag">Classe: Analista Estratégico</span>
+              <span class="hero-tag">Reino: Dados & Negócios</span>
+              <span class="hero-tag">Estilo: RPG Medieval</span>
+            </div>
+            <div class="hero-quote" id="heroQuote">
+              “Todo grande insight começa com uma pequena consulta SQL.”
+            </div>
+
+            <div class="hero-name">
+              <label for="heroNameInput">Nome do aventureiro</label>
+              <input id="heroNameInput" type="text" placeholder="Ex.: Jamille, Arwen dos Dados..." />
+            </div>
+          </div>
+        </aside>
+
+        <!-- Principal -->
+        <main class="main-panel" id="mainPanel">
+          <div class="main-header">
+            <div class="mission-week">Escolha uma semana na lateral</div>
+            <div class="mission-title">Bem-vinda(o) ao Reino dos Dados</div>
+            <div class="mission-subtitle">
+              Clique em uma semana para ver a missão, objetivos, vídeos, PDFs e o desafio final.
+            </div>
+          </div>
+          <div class="mission-body">
+            Aqui você encontrará:
+            <ul style="margin-left:16px;margin-top:5px;font-size:12px;color:var(--text-muted);">
+              <li>✅ Objetivos de estudo com checkboxes para marcar seu progresso;</li>
+              <li>🎥 Vídeo-aulas gratuitas no YouTube, organizadas por semana;</li>
+              <li>📚 PDFs e leituras de apoio para aprofundar o conteúdo;</li>
+              <li>⚔️ Um desafio semanal (prova) com pelo menos 5 questões, que concede XP ao ser concluído.</li>
+              <li>🔥 Modo Hardcore (opcional): XP em dobro para quem quiser uma campanha mais intensa.</li>
+            </ul>
+          </div>
+        </main>
+      </section>
+    </div>
+  </div>
+
+  <!-- Modal de prova -->
+  <div class="modal-backdrop" id="quizModalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="quizTitle">Desafio da Semana</div>
+        <button class="modal-close" id="quizClose">&times;</button>
+      </div>
+      <div class="quiz-intro" id="quizIntro"></div>
+      <div id="quizQuestions"></div>
+      <div class="quiz-footer">
+        <div class="quiz-result" id="quizResult"></div>
+        <button class="btn-quiz" id="quizSubmit">Enviar respostas</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------
+    // Dados das 8 semanas
+    // -------------------------
+    const weeks = [
+      {
+        id: 1,
+        semana: "Semana 1",
+        titulo: "O Despertar do SQL",
+        subtitulo: "Fundamentos de SQL e bancos relacionais.",
+        descricao:
+          "Você desperta nas catacumbas do Reino Comercial, cercado por tabelas, chaves e consultas. Seu primeiro desafio é dominar o SQL arcano para conversar com os dados do reino.",
+        xpRecompensa: 100,
+        chefe: "Guardião da Tabela Fato",
+        objetivos: [
+          "Entender o conceito de banco relacional, chaves primárias e estrangeiras.",
+          "Escrever consultas básicas usando SELECT, WHERE e ORDER BY.",
+          "Praticar JOINs entre tabelas de vendas e clientes.",
+          "Explorar conceitos de CTE e Window Functions em exemplos simples."
+        ],
+        videos: [
+          {
+            titulo: "CURSO GRATUITO SQL PARA ANALISTAS (playlist)",
+            url: "https://www.youtube.com/playlist?list=PLmOO8X35BgB1G8zcrw3toMm8YrVqF2z12"
+          }
+        ],
+        pdfs: [
+          {
+            titulo: "Resumo de SQL Básico (artigo + PDF)",
+            url: "https://learnsql.com.br/blog/resumo-de-sql-basico/"
+          }
+        ],
+        quizIntro:
+          "Este desafio avalia se você domina os fundamentos de SQL e bancos relacionais.",
+        questions: [
+          {
+            q: "O que é uma chave primária em uma tabela relacional?",
+            options: [
+              "Uma coluna que pode ter valores repetidos e nulos.",
+              "Uma coluna (ou conjunto de colunas) que identifica unicamente cada linha.",
+              "Um tipo especial de índice que nunca é usado.",
+              "Uma coluna usada apenas para armazenar textos."
+            ],
+            correct: 1
+          },
+          {
+            q: "Qual JOIN é normalmente usado para retornar apenas linhas que existem nas duas tabelas?",
+            options: ["LEFT JOIN", "RIGHT JOIN", "FULL JOIN", "INNER JOIN"],
+            correct: 3
+          },
+          {
+            q: "Window Functions são úteis para:",
+            options: [
+              "Criar e dropar tabelas.",
+              "Calcular métricas como ranking e totais acumulados.",
+              "Alterar o tipo de dado de uma coluna.",
+              "Substituir a cláusula WHERE."
+            ],
+            correct: 1
+          },
+          {
+            q: "Em um modelo relacional bem desenhado, chaves estrangeiras servem para:",
+            options: [
+              "Criar índices de texto.",
+              "Conectar tabelas relacionadas entre si.",
+              "Criar colunas calculadas.",
+              "Evitar qualquer relacionamento entre tabelas."
+            ],
+            correct: 1
+          },
+          {
+            q: "Qual comando é usado para selecionar colunas de uma tabela?",
+            options: ["GET", "SELECT", "CHOOSE", "PICK"],
+            correct: 1
+          }
+        ]
+      },
+      {
+        id: 2,
+        semana: "Semana 2",
+        titulo: "O Oráculo dos Dashboards",
+        subtitulo: "Dashboards e Business Intelligence com Power BI.",
+        descricao:
+          "Você sobe a montanha até o Templo dos Painéis Sagrados, onde os reis consultam KPIs antes de qualquer decisão. Seu papel é dar forma visual aos números.",
+        xpRecompensa: 100,
+        chefe: "Oráculo dos KPIs",
+        objetivos: [
+          "Criar um dashboard simples com métricas de receita e quantidade de vendas.",
+          "Configurar filtros e segmentações por período e região.",
+          "Utilizar pelo menos uma medida DAX para criar um KPI.",
+          "Aplicar boas práticas de visualização (menos poluição, mais clareza)."
+        ],
+        videos: [
+          {
+            titulo: "Minicurso Gratuito de Power BI (playlist)",
+            url: "https://www.youtube.com/playlist?list=PLwLsZvZoONrGFZvDKALKxismIZOONyWb0"
+          }
+        ],
+        pdfs: [
+          {
+            titulo: "Apostila – Básico em Power BI (PDF)",
+            url: "https://egov.df.gov.br/wp-content/uploads/2023/10/Apostila-1.pdf"
+          }
+        ],
+        quizIntro:
+          "Desafio focado em conceitos de dashboards, KPIs e boas práticas de visualização.",
+        questions: [
+          {
+            q: "Um bom dashboard estratégico deve priorizar:",
+            options: [
+              "O máximo de visualizações possível, mesmo sem relação.",
+              "Poucos indicadores principais bem destacados e com contexto.",
+              "Apenas tabelas detalhadas sem gráficos.",
+              "Cores fortes e aleatórias, sem padrão."
+            ],
+            correct: 1
+          },
+          {
+            q: "DAX é usado principalmente para:",
+            options: [
+              "Criar animações de interface.",
+              "Criar e manipular medidas e colunas calculadas.",
+              "Gerar PDF automaticamente.",
+              "Alterar configurações do Windows."
+            ],
+            correct: 1
+          },
+          {
+            q: "Um KPI bem definido deve:",
+            options: [
+              "Ser vago e sem unidade de medida.",
+              "Estar ligado a um objetivo de negócio específico.",
+              "Mudar aleatoriamente ao longo do tempo.",
+              "Não ter relação com metas."
+            ],
+            correct: 1
+          },
+          {
+            q: "Boa prática de visualização inclui:",
+            options: [
+              "Usar muitas cores saturadas em tudo.",
+              "Evitar rótulos ou legendas para economizar espaço.",
+              "Dar destaque ao que é mais importante e reduzir ruído visual.",
+              "Colocar o máximo de gráficos em uma única página."
+            ],
+            correct: 2
+          },
+          {
+            q: "Segmentações (slicers) em um dashboard servem para:",
+            options: [
+              "Alterar o tema de cores.",
+              "Filtrar os dados conforme escolhas do usuário.",
+              "Mudar a fonte de dados.",
+              "Exportar o relatório."
+            ],
+            correct: 1
+          }
+        ]
+      },
+      {
+        id: 3,
+        semana: "Semana 3",
+        titulo: "A Forja de ETL e Modelagem",
+        subtitulo: "ETL, tratamento e modelagem de dados.",
+        descricao:
+          "Antes de chegar ao trono, os dados passam pela Forja. É lá que você derrete arquivos brutos e os transforma em estruturas limpas e utilizáveis.",
+        xpRecompensa: 100,
+        chefe: "Ferreiro das Tabelas Brutas",
+        objetivos: [
+          "Unir vários arquivos CSV em um conjunto único de dados.",
+          "Tratar valores ausentes e tipos incorretos.",
+          "Remover colunas irrelevantes para a análise.",
+          "Criar uma estrutura de modelo estrela (fato + dimensões)."
+        ],
+        videos: [
+          {
+            titulo: "Introdução ao Power BI – Do ZERO ao DASHBOARD",
+            url: "https://www.youtube.com/watch?v=NW1t0JN8068"
+          }
+        ],
+        pdfs: [
+          {
+            titulo: "Curso de Power BI Ninja – Apostila (PDF)",
+            url: "https://acervo.ufg.br/images/stories/Apostila-Curso-de-Power-BI-Ninja-2.0-1.pdf"
+          }
+        ],
+        quizIntro:
+          "Este desafio verifica se você entende o fluxo de ETL e os conceitos básicos de modelagem.",
+        questions: [
+          {
+            q: "ETL significa:",
+            options: [
+              "Extract, Transform, Load.",
+              "Edit, Transfer, Link.",
+              "Export, Transform, List.",
+              "Extract, Table, Line."
+            ],
+            correct: 0
+          },
+          {
+            q: "Em um modelo estrela, normalmente temos:",
+            options: [
+              "Apenas tabelas de dimensão.",
+              "Uma tabela fato central e dimensões ao redor.",
+              "Somente uma tabela gigante com tudo.",
+              "Nenhuma relação entre tabelas."
+            ],
+            correct: 1
+          },
+          {
+            q: "Tratar valores ausentes em uma base de dados é importante porque:",
+            options: [
+              "Deixa o arquivo mais pesado.",
+              "Evita problemas em análises e cálculos.",
+              "Impede qualquer tipo de visualização.",
+              "Impossibilita o uso de ETL."
+            ],
+            correct: 1
+          },
+          {
+            q: "Um exemplo de tabela fato em um cenário de vendas é:",
+            options: [
+              "Tabela de produtos.",
+              "Tabela de clientes.",
+              "Tabela de vendas.",
+              "Tabela de regiões."
+            ],
+            correct: 2
+          },
+          {
+            q: "Power Query é usado principalmente para:",
+            options: [
+              "Criar gráficos avançados.",
+              "Tratar, transformar e combinar dados antes de analisar.",
+              "Configurar segurança de acesso.",
+              "Criar medidas DAX complexas."
+            ],
+            correct: 1
+          }
+        ]
+      },
+      {
+        id: 4,
+        semana: "Semana 4",
+        titulo: "A Torre das Portas Secretas",
+        subtitulo: "Integrações e APIs (REST).",
+        descricao:
+          "Na Torre das Portas Secretas, cada porta é um endpoint. Você deve aprender a abrir essas portas com as chaves certas (requisições HTTP) para trazer dados de outros reinos.",
+        xpRecompensa: 100,
+        chefe: "Guardião dos Endpoints",
+        objetivos: [
+          "Entender conceitos básicos de HTTP (métodos, status).",
+          "Consumir uma API pública usando Python (requests).",
+          "Tratar JSON e convertê-lo em tabela.",
+          "Salvar os dados em CSV para uso posterior em BI."
+        ],
+        videos: [
+          {
+            titulo: "Curso de API para Devs – Simplificando APIs (playlist)",
+            url: "https://www.youtube.com/playlist?list=PLigQ9zMmlIqId-y7ZlvL63Otnv--BrxLy"
+          }
+        ],
+        pdfs: [
+          {
+            titulo: "Introdução APIs RESTful (slides)",
+            url: "https://www.slideshare.net/slideshow/introduo-apis-restful/63655947"
+          }
+        ],
+        quizIntro:
+          "Desafio focado em APIs, requests e no formato JSON.",
+        questions: [
+          {
+            q: "Qual método HTTP é mais usado para consultar dados em uma API?",
+            options: ["POST", "DELETE", "GET", "PUT"],
+            correct: 2
+          },
+          {
+            q: "JSON é:",
+            options: [
+              "Um tipo de banco relacional.",
+              "Um formato de texto para representar dados estruturados.",
+              "Uma linguagem de programação.",
+              "Um servidor web."
+            ],
+            correct: 1
+          },
+          {
+            q: "O código de status HTTP 200 significa:",
+            options: [
+              "Requisição bem-sucedida.",
+              "Recurso não encontrado.",
+              "Erro interno do servidor.",
+              "Acesso não autorizado."
+            ],
+            correct: 0
+          },
+          {
+            q: "Para consumir uma API em Python, normalmente usamos:",
+            options: ["pandas", "numpy", "requests", "matplotlib"],
+            correct: 2
+          },
+          {
+            q: "Um endpoint de API pode ser descrito como:",
+            options: [
+              "Um tipo de banco de dados local.",
+              "Um endereço (URL) que representa um recurso específico.",
+              "Um método de criptografia de dados.",
+              "Um tipo de gráfico utilizado em BI."
+            ],
+            correct: 1
+          }
+        ]
+      },
+      {
+        id: 5,
+        semana: "Semana 5",
+        titulo: "O Grimório de Python",
+        subtitulo: "Python para análise de dados.",
+        descricao:
+          "Na biblioteca arcana do reino, um grimório reúne feitiços em Python para carregar, filtrar, agrupar e visualizar dados.",
+        xpRecompensa: 100,
+        chefe: "Mago dos DataFrames",
+        objetivos: [
+          "Carregar um dataset em um DataFrame pandas.",
+          "Aplicar filtros, ordenações e groupby em pandas.",
+          "Gerar um gráfico simples com matplotlib ou seaborn.",
+          "Usar NumPy em uma operação numérica simples."
+        ],
+        videos: [
+          {
+            titulo: "Curso de Python para Ciência de Dados (playlist)",
+            url: "https://www.youtube.com/playlist?list=PLFE-LjWAAP9Skog9YhRvuNBjWD724c32m"
+          }
+        ],
+        pdfs: [
+          {
+            titulo: "Pandas Python Data Wrangling para Ciência de Dados (PDF)",
+            url: "https://www.kufunda.net/publicdocs/Pandas%20Python%20Data%20Wrangling%20Para%20Ciencia%20De%20Dados%20%28Eduardo%20Corr%C3%AAa%29.pdf"
+          }
+        ],
+        quizIntro:
+          "Desafio que testa sua visão de análise usando Python, pandas e visualização.",
+        questions: [
+          {
+            q: "pandas é uma biblioteca usada principalmente para:",
+            options: [
+              "Criar interfaces gráficas.",
+              "Manipular tabelas de dados em memória.",
+              "Criar APIs REST.",
+              "Controlar dispositivos de hardware."
+            ],
+            correct: 1
+          },
+          {
+            q: "Um gráfico de linha é especialmente útil para:",
+            options: [
+              "Comparar partes de um todo em um único momento.",
+              "Mostrar a distribuição de uma variável.",
+              "Acompanhar a evolução de uma métrica ao longo do tempo.",
+              "Mostrar apenas um único valor."
+            ],
+            correct: 2
+          },
+          {
+            q: "O método pandas para ler um arquivo CSV é:",
+            options: ["pd.read_table()", "pd.read_sql()", "pd.read_csv()", "pd.read_json()"],
+            correct: 2
+          },
+          {
+            q: "A função groupby() é usada para:",
+            options: [
+              "Criar gráficos de dispersão.",
+              "Agrupar linhas por uma ou mais colunas para agregação.",
+              "Remover colunas de um DataFrame.",
+              "Ordenar colunas alfabeticamente."
+            ],
+            correct: 1
+          },
+          {
+            q: "NumPy é especialmente útil para:",
+            options: [
+              "Manipular arrays e operações numéricas de forma eficiente.",
+              "Criar layouts de dashboard.",
+              "Ler arquivos de texto.",
+              "Criar interfaces gráficas."
+            ],
+            correct: 0
+          }
+        ]
+      },
+      {
+        id: 6,
+        semana: "Semana 6",
+        titulo: "O Oráculo das Previsões",
+        subtitulo: "Fundamentos de Machine Learning.",
+        descricao:
+          "No salão do Oráculo, modelos aprendem com dados do passado para prever o futuro. Cabe a você interpretar o que eles dizem.",
+        xpRecompensa: 100,
+        chefe: "Oráculo do Futuro dos Números",
+        objetivos: [
+          "Entender o conceito de regressão linear para prever valores numéricos.",
+          "Aplicar K-Means para agrupar observações.",
+          "Interpretar os clusters formados (segmentos de clientes, por exemplo).",
+          "Relatar limitações básicas de um modelo (overfitting, dados insuficientes)."
+        ],
+        videos: [
+          {
+            titulo: "Curso Machine Learning – Regressão Linear (playlist)",
+            url: "https://www.youtube.com/playlist?list=PLLWTDkRZXQa9ilj1HmPOtlzxs6Q8HQHPi"
+          }
+        ],
+        pdfs: [
+          {
+            titulo: "Aprendizado de Máquina – Fundamentos (PDF)",
+            url: "https://ia-labs.com.br/wp-content/uploads/2025/05/Aprendizado-de-Maquina-Machine-Learning.pdf"
+          }
+        ],
+        quizIntro:
+          "Desafio focado em regressão, clusters e pensamento preditivo.",
+        questions: [
+          {
+            q: "Regressão Linear é usada principalmente para:",
+            options: [
+              "Prever valores numéricos contínuos.",
+              "Classificar imagens.",
+              "Traduzir textos.",
+              "Organizar arquivos."
+            ],
+            correct: 0
+          },
+          {
+            q: "K-Means é um algoritmo de:",
+            options: [
+              "Regressão supervisionada.",
+              "Clusterização não supervisionada.",
+              "Séries temporais.",
+              "Reforço."
+            ],
+            correct: 1
+          },
+          {
+            q: "Um problema comum em modelos muito complexos treinados em pouca base é:",
+            options: [
+              "Overfitting (superajuste).",
+              "Baixa resolução de tela.",
+              "Alta resolução de tela.",
+              "Falta de gráficos."
+            ],
+            correct: 0
+          },
+          {
+            q: "Em um modelo de regressão, a variável que queremos prever é chamada de:",
+            options: [
+              "Variável explicativa.",
+              "Variável dependente (target).",
+              "Variável categórica.",
+              "Variável dummy."
+            ],
+            correct: 1
+          },
+          {
+            q: "Clusters produzidos pelo K-Means podem representar:",
+            options: [
+              "Grupos de clientes com comportamentos parecidos.",
+              "Linhas de código.",
+              "Linhas da tabela de log.",
+              "Colunas de uma planilha."
+            ],
+            correct: 0
+          }
+        ]
+      },
+      {
+        id: 7,
+        semana: "Semana 7",
+        titulo: "O Conselho de Negócios",
+        subtitulo: "Storytelling e métricas CAC, LTV, ROI, churn.",
+        descricao:
+          "Você agora senta à mesa com o Conselho de Negócios. Eles querem ouvir histórias claras baseadas em métricas, não apenas números soltos.",
+        xpRecompensa: 100,
+        chefe: "Conselho dos Quatro Indicadores",
+        objetivos: [
+          "Compreender conceitos de CAC, LTV, ROI e churn.",
+          "Conectar indicadores a decisões reais de marketing e vendas.",
+          "Construir uma pequena apresentação de 3 insights estratégicos.",
+          "Sugerir pelo menos duas ações com base nos dados."
+        ],
+        videos: [
+          {
+            titulo: "Como fazer storytelling em análise de dados",
+            url: "https://www.youtube.com/watch?v=5gLEOCawSB4"
+          }
+        ],
+        pdfs: [
+          {
+            titulo: "Métricas Digitais – Quais são e para que servem (PDF)",
+            url: "https://inova.coop.br/arquivos/Ensina/E-book_M%C3%A9tricas_Digitais.pdf"
+          }
+        ],
+        quizIntro:
+          "Desafio que avalia se você pensa como parceiro de negócio e não só técnico.",
+        questions: [
+          {
+            q: "CAC significa:",
+            options: [
+              "Crescimento Anual de Clientes.",
+              "Custo para Adquirir um Cliente.",
+              "Custo Médio de Atendimento.",
+              "Crédito Aplicado ao Cliente."
+            ],
+            correct: 1
+          },
+          {
+            q: "Um bom storytelling de dados deve:",
+            options: [
+              "Focar só em detalhes técnicos.",
+              "Jogar muitos gráficos sem contexto.",
+              "Ligar dados a decisões de negócio de forma clara.",
+              "Evitar falar de impacto financeiro."
+            ],
+            correct: 2
+          },
+          {
+            q: "LTV mede:",
+            options: [
+              "O lucro total esperado por cliente ao longo do relacionamento.",
+              "O custo unitário de produção.",
+              "O valor da última transação.",
+              "O tempo médio de login do usuário."
+            ],
+            correct: 0
+          },
+          {
+            q: "Churn representa:",
+            options: [
+              "O número de novos clientes em um mês.",
+              "A taxa de clientes que cancelam ou deixam de usar o serviço.",
+              "O valor total em caixa.",
+              "A quantidade de leads gerados."
+            ],
+            correct: 1
+          },
+          {
+            q: "ROI está associado a:",
+            options: [
+              "Retorno sobre investimento.",
+              "Relação de origens internas.",
+              "Registro oficial de indicadores.",
+              "Relatório operacional interno."
+            ],
+            correct: 0
+          }
+        ]
+      },
+      {
+        id: 8,
+        semana: "Semana 8",
+        titulo: "A Lenda do Portfólio",
+        subtitulo: "Portfólio e projetos de Analista de Dados.",
+        descricao:
+          "Chegou a hora de registrar sua lenda. Seu desafio é construir um projeto completo e mostrá-lo ao mundo como prova da sua jornada.",
+        xpRecompensa: 200,
+        chefe: "Rei dos Dados e a Corte",
+        objetivos: [
+          "Construir um pipeline completo (SQL + Python + BI).",
+          "Documentar o projeto em um repositório no GitHub.",
+          "Criar uma apresentação ou post no LinkedIn explicando o projeto.",
+          "Destaquear o impacto de negócio gerado pelo seu trabalho."
+        ],
+        videos: [
+          {
+            titulo: "Como criar seu PORTFÓLIO de projetos (Analista de Dados)",
+            url: "https://www.youtube.com/watch?v=vw1JzSpB1Aw"
+          }
+        ],
+        pdfs: [
+          {
+            titulo: "Construa uma carreira em Ciência de Dados (PDF)",
+            url: "https://www.livros1.com.br/pdf-read/livar/CONSTRUA-UMA-CARREIRA-EM-CI%C3%8ANCIA-DE-DADOS.pdf"
+          }
+        ],
+        quizIntro:
+          "Desafio final, avaliando se você pensa o projeto como peça de portfólio profissional.",
+        questions: [
+          {
+            q: "Um projeto forte de portfólio deve:",
+            options: [
+              "Conter apenas código, sem explicação.",
+              "Mostrar pipeline, documentação e impacto de negócio.",
+              "Ser extremamente complexo, mesmo incompreensível.",
+              "Nunca ser publicado ou compartilhado."
+            ],
+            correct: 1
+          },
+          {
+            q: "Publicar o projeto no GitHub e LinkedIn ajuda porque:",
+            options: [
+              "É uma exigência legal.",
+              "Facilita ser encontrado por recrutadores e valida experiência prática.",
+              "Substitui qualquer processo seletivo.",
+              "Impede que outros vejam seu código."
+            ],
+            correct: 1
+          },
+          {
+            q: "Na documentação do projeto, é importante incluir:",
+            options: [
+              "Apenas o código-fonte.",
+              "Descrição do problema, solução, dados e resultados.",
+              "Somente gráficos sem contexto.",
+              "Somente o link do LinkedIn."
+            ],
+            correct: 1
+          },
+          {
+            q: "Um bom post de LinkedIn sobre o projeto deve:",
+            options: [
+              "Ser confuso e genérico.",
+              "Explicar brevemente o problema, abordagem, tecnologias usadas e impacto.",
+              "Ter apenas emojis.",
+              "Evitar mencionar resultados concretos."
+            ],
+            correct: 1
+          },
+          {
+            q: "Ao escolher o tema do projeto para o portfólio, é uma boa ideia:",
+            options: [
+              "Escolher qualquer coisa sem relação com negócios.",
+              "Usar dados e problemas alinhados com a área em que você quer atuar.",
+              "Sempre usar o dataset padrão de exemplo, sem personalizar.",
+              "Evitar explicar a motivação do projeto."
+            ],
+            correct: 1
+          }
+        ]
+      }
+    ];
+
+    // -------------------------
+    // Estado (localStorage)
+    // -------------------------
+    const STORAGE_KEY = "jornadaAnalistaMedievalComRecursosV2";
+
+    const defaultStateTemplate = {
+      xp: 0,
+      completedWeeks: [],
+      objectivesDone: {}, // {weekId: [bool,...]}
+      quizPassed: [],     // weeks que já deram XP
+      playerName: "",
+      hardcore: false
+    };
+
+    function newState() {
+      return JSON.parse(JSON.stringify(defaultStateTemplate));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return newState();
+        const parsed = JSON.parse(raw);
+        return {
+          xp: typeof parsed.xp === "number" ? parsed.xp : 0,
+          completedWeeks: Array.isArray(parsed.completedWeeks) ? parsed.completedWeeks : [],
+          objectivesDone: parsed.objectivesDone || {},
+          quizPassed: Array.isArray(parsed.quizPassed) ? parsed.quizPassed : [],
+          playerName: typeof parsed.playerName === "string" ? parsed.playerName : "",
+          hardcore: typeof parsed.hardcore === "boolean" ? parsed.hardcore : false
+        };
+      } catch (e) {
+        return newState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+    let selectedWeekId = null;
+    let currentQuizWeekId = null;
+
+    // -------------------------
+    // Utilidades de nível / XP
+    // -------------------------
+    function getHeroLevel(xp) {
+        if (xp >= 600) return 5; // depois de várias semanas
+        if (xp >= 400) return 4;
+        if (xp >= 250) return 3;
+        if (xp >= 100) return 2; // já upa depois da primeira semana
+        return 1;
+    }
+
+    function getHeroTitle(level) {
+      switch (level) {
+        case 1: return "Nível 1 – Aventureiro Iniciante";
+        case 2: return "Nível 2 – Aprendiz do Oráculo";
+        case 3: return "Nível 3 – Guardião dos Painéis";
+        case 4: return "Nível 4 – Mestre das Previsões";
+        case 5: return "Nível 5 – Campeão do Reino dos Dados";
+        default: return "Aventureiro";
+      }
+    }
+
+    function getHeroSpriteLabel(level) {
+      switch (level) {
+        case 1: return "Aventureiro pixelado – Nível 1";
+        case 2: return "Aprendiz de armadura – Nível 2";
+        case 3: return "Cavaleiro de Dados – Nível 3";
+        case 4: return "Mestre da Armadura Arcana – Nível 4";
+        case 5: return "Herói Lendário do Reino dos Dados – Nível 5";
+        default: return "Aventureiro dos Dados";
+      }
+    }
+
+    function getHeroQuote(level) {
+      switch (level) {
+        case 1: return "“Todo grande insight começa com uma pequena consulta SQL.”";
+        case 2: return "“Dashboards contam histórias que planilhas escondem.”";
+        case 3: return "“Dados limpos, decisões claras.”";
+        case 4: return "“Prever é enxergar cenários, não adivinhar números.”";
+        case 5: return "“Agora, o Reino consulta você antes de decidir.”";
+        default: return "";
+      }
+    }
+
+    function computeMaxXp(hardcore) {
+      const base = weeks.reduce((sum, w) => sum + w.xpRecompensa, 0); // 900
+      return hardcore ? base * 2 : base;
+    }
+
+    function getXpRangeText(xp, hardcore) {
+      const maxXp = computeMaxXp(hardcore);
+      return `${xp} / ${maxXp} XP`;
+    }
+
+    function updateHeroSprite(level) {
+      const sprite = document.getElementById("heroSprite");
+      const label = document.getElementById("heroAvatarLabel");
+      if (!sprite || !label) return;
+
+      // troca o arquivo da imagem de acordo com o nível
+      sprite.src = `img/hero_level${level}.png`; // ou `img/hero_level${level}.png` se estiver em uma pasta
+
+      label.textContent = getHeroSpriteLabel(level);
+    }
+
+    // -------------------------
+    // Elementos
+    // -------------------------
+    const weekListEl = document.getElementById("weekList");
+    const mainPanelEl = document.getElementById("mainPanel");
+    const progressTextEl = document.getElementById("progressText");
+    const progressFillEl = document.getElementById("progressFill");
+    const xpTextEl = document.getElementById("xpText");
+    const modeTextEl = document.getElementById("modeText");
+    const heroLevelEl = document.getElementById("heroLevel");
+    const heroQuoteEl = document.getElementById("heroQuote");
+    const heroXpRangeEl = document.getElementById("heroXpRange");
+    const heroNameInputEl = document.getElementById("heroNameInput");
+
+    const btnIniciarEl = document.getElementById("btnIniciar");
+    const btnResetEl = document.getElementById("btnReset");
+    const btnHardcoreEl = document.getElementById("btnHardcore");
+
+    const quizModalBackdrop = document.getElementById("quizModalBackdrop");
+    const quizTitleEl = document.getElementById("quizTitle");
+    const quizIntroEl = document.getElementById("quizIntro");
+    const quizQuestionsEl = document.getElementById("quizQuestions");
+    const quizResultEl = document.getElementById("quizResult");
+    const quizSubmitEl = document.getElementById("quizSubmit");
+    const quizCloseEl = document.getElementById("quizClose");
+
+    // -------------------------
+    // Renderizações
+    // -------------------------
+    function isWeekCompleted(id) {
+      return state.completedWeeks.includes(id);
+    }
+
+    function canAccessWeek(id) {
+      if (id === 1) return true;
+      return isWeekCompleted(id - 1);
+    }
+
+    function renderProgress() {
+      const completedCount = state.completedWeeks.length;
+      const total = weeks.length;
+      const percent = (completedCount / total) * 100;
+
+      progressTextEl.textContent = `Progresso: ${completedCount}/${total} semanas concluídas`;
+      xpTextEl.textContent = `XP total: ${state.xp}`;
+      progressFillEl.style.width = `${percent}%`;
+
+      modeTextEl.textContent = `Modo: ${state.hardcore ? "Hardcore (XP em dobro)" : "Normal"}`;
+
+      const level = getHeroLevel(state.xp);
+      const baseTitle = getHeroTitle(level);
+      const titleWithName = state.playerName
+        ? `${state.playerName} – ${baseTitle}`
+        : baseTitle;
+      heroLevelEl.textContent = titleWithName;
+      heroQuoteEl.textContent = getHeroQuote(level);
+      heroXpRangeEl.textContent = getXpRangeText(state.xp, state.hardcore);
+      updateHeroSprite(level);
+
+      // preencher input de nome
+      if (heroNameInputEl) {
+        heroNameInputEl.value = state.playerName || "";
+      }
+
+      // estado visual do botão hardcore
+      if (state.hardcore) {
+        btnHardcoreEl.classList.add("on");
+        btnHardcoreEl.textContent = "Modo Hardcore: ON";
+      } else {
+        btnHardcoreEl.classList.remove("on");
+        btnHardcoreEl.textContent = "Modo Hardcore: OFF";
+      }
+    }
+
+    function renderWeekList() {
+      weekListEl.innerHTML = "";
+      weeks.forEach((week) => {
+        const item = document.createElement("div");
+        item.className = "week-item";
+        if (week.id === selectedWeekId) item.classList.add("active");
+
+        const left = document.createElement("div");
+        const lbl = document.createElement("div");
+        lbl.className = "week-label";
+        lbl.textContent = week.semana;
+        const title = document.createElement("div");
+        title.className = "week-title";
+        title.textContent = week.titulo;
+        left.appendChild(lbl);
+        left.appendChild(title);
+
+        const status = document.createElement("div");
+        status.className = "week-status";
+
+        if (isWeekCompleted(week.id)) {
+          status.classList.add("done");
+          status.textContent = "Concluída";
+        } else if (canAccessWeek(week.id)) {
+          status.classList.add("active");
+          status.textContent = "Disponível";
+        } else {
+          status.classList.add("locked");
+          status.textContent = "Bloqueada";
+        }
+
+        item.appendChild(left);
+        item.appendChild(status);
+        weekListEl.appendChild(item);
+
+        item.addEventListener("click", () => {
+          if (!canAccessWeek(week.id) && !isWeekCompleted(week.id)) {
+            alert("Conclua primeiro a semana anterior para desbloquear esta.");
+            return;
+          }
+          selectedWeekId = week.id;
+          renderWeekList();
+          renderWeekDetail(week.id);
+        });
+      });
+    }
+
+    function renderWeekDetail(id) {
+      const week = weeks.find((w) => w.id === id);
+      if (!week) return;
+
+      const objectivesState = state.objectivesDone[week.id] || [];
+      const completed = isWeekCompleted(week.id);
+
+      mainPanelEl.innerHTML = `
+        <div class="main-header">
+          <div class="mission-week">${week.semana}</div>
+          <div class="mission-title">${week.titulo}</div>
+          <div class="mission-subtitle">${week.subtitulo}</div>
+        </div>
+
+        <div class="mission-body">
+          <div>${week.descricao}</div>
+
+          <div class="section-title">Objetivos da semana</div>
+          <ul class="objectives-list" id="objList">
+            ${week.objetivos
+              .map(
+                (obj, index) => `
+              <li>
+                <input type="checkbox" data-obj-index="${index}" ${
+                  objectivesState[index] ? "checked" : ""
+                } />
+                <span>${obj}</span>
+              </li>
+            `
+              )
+              .join("")}
+          </ul>
+
+          <div class="section-title">Tesouros de estudo desta semana</div>
+          <div class="resources-grid">
+            <div class="resource-box">
+              <h4>🎥 Vídeo-aulas</h4>
+              <ul>
+                ${week.videos
+                  .map(
+                    (v) =>
+                      `<li><a href="${v.url}" target="_blank" rel="noopener noreferrer">${v.titulo}</a></li>`
+                  )
+                  .join("")}
+              </ul>
+            </div>
+            <div class="resource-box">
+              <h4>📚 PDFs & Leituras</h4>
+              <ul>
+                ${week.pdfs
+                  .map(
+                    (p) =>
+                      `<li><a href="${p.url}" target="_blank" rel="noopener noreferrer">${p.titulo}</a></li>`
+                  )
+                  .join("")}
+              </ul>
+            </div>
+          </div>
+
+          <div class="section-title">Chefe da semana</div>
+          <div class="boss-line">⚔️ ${week.chefe}</div>
+
+          <div class="section-title">Desafio & Prova</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">
+            Ao passar no desafio com pelo menos 70% de acertos, você derrota o chefe, conclui a semana e ganha XP${state.hardcore ? " (em dobro no modo Hardcore)" : ""}.
+          </div>
+
+          <div class="actions-row">
+            <button class="btn-small" id="btnStartQuiz">Iniciar desafio da semana</button>
+            <button class="btn-small secondary" id="btnMarkCompleted" ${
+              completed ? "disabled" : ""
+            }>Marcar semana como concluída (manual)</button>
+          </div>
+          <div class="status-line" id="statusLine">
+            ${
+              completed
+                ? "✅ Semana concluída. Você pode refazer o desafio apenas para revisar."
+                : "📌 Marque os objetivos estudados e faça o desafio para concluir a semana."
+            }
+          </div>
+        </div>
+      `;
+
+      const objList = mainPanelEl.querySelectorAll("#objList input[type=checkbox]");
+      objList.forEach((checkbox) => {
+        checkbox.addEventListener("change", () => {
+          const idx = Number(checkbox.dataset.objIndex);
+          const arr = state.objectivesDone[week.id] || Array(week.objetivos.length).fill(false);
+          arr[idx] = checkbox.checked;
+          state.objectivesDone[week.id] = arr;
+          saveState();
+        });
+      });
+
+      const btnStartQuiz = document.getElementById("btnStartQuiz");
+      btnStartQuiz.addEventListener("click", () => openQuiz(week.id));
+
+      const btnMarkCompleted = document.getElementById("btnMarkCompleted");
+      const statusLine = document.getElementById("statusLine");
+
+      btnMarkCompleted.addEventListener("click", () => {
+      if (!isWeekCompleted(week.id)) {
+        state.completedWeeks.push(week.id);
+        if (!state.quizPassed.includes(week.id)) {
+          let reward = week.xpRecompensa;
+          if (state.hardcore) reward *= 2; // respeita modo Hardcore
+          state.xp += reward;
+          state.quizPassed.push(week.id);  // marca que essa semana já deu XP
+        }
+          saveState();
+          renderProgress();
+          renderWeekList();
+          statusLine.textContent = "✅ Semana marcada como concluída manualmente.";
+          btnMarkCompleted.disabled = true;
+        }
+      });
+    }
+
+    // -------------------------
+    // Quiz
+    // -------------------------
+    function openQuiz(weekId) {
+      const week = weeks.find((w) => w.id === weekId);
+      if (!week) return;
+
+      currentQuizWeekId = weekId;
+      quizTitleEl.textContent = `${week.semana} – Desafio: ${week.titulo}`;
+      quizIntroEl.textContent = week.quizIntro;
+      quizResultEl.textContent = "";
+      quizResultEl.className = "quiz-result";
+
+      quizQuestionsEl.innerHTML = "";
+      week.questions.forEach((q, index) => {
+        const div = document.createElement("div");
+        div.className = "quiz-question";
+        div.innerHTML = `
+          <h5>Q${index + 1}. ${q.q}</h5>
+          <div class="quiz-options">
+            ${q.options
+              .map(
+                (opt, optIndex) => `
+              <label>
+                <input type="radio" name="q_${index}" value="${optIndex}" />
+                ${opt}
+              </label>
+            `
+              )
+              .join("")}
+          </div>
+        `;
+        quizQuestionsEl.appendChild(div);
+      });
+
+      quizModalBackdrop.style.display = "flex";
+    }
+
+    function closeQuiz() {
+      quizModalBackdrop.style.display = "none";
+      currentQuizWeekId = null;
+    }
+
+    quizCloseEl.addEventListener("click", closeQuiz);
+    quizModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === quizModalBackdrop) closeQuiz();
+    });
+
+    quizSubmitEl.addEventListener("click", () => {
+      if (!currentQuizWeekId) return;
+      const week = weeks.find((w) => w.id === currentQuizWeekId);
+      if (!week) return;
+
+      let correct = 0;
+      week.questions.forEach((q, index) => {
+        const selected = document.querySelector(`input[name="q_${index}"]:checked`);
+        if (selected && Number(selected.value) === q.correct) {
+          correct++;
+        }
+      });
+
+      const total = week.questions.length;
+      const score = (correct / total) * 100;
+
+      if (score >= 70) {
+        quizResultEl.textContent = `Parabéns! Você acertou ${correct}/${total} (${Math.round(
+          score
+        )}%) e derrotou o chefe desta semana.`;
+        quizResultEl.className = "quiz-result success";
+
+        if (!state.quizPassed.includes(week.id)) {
+          state.quizPassed.push(week.id);
+          if (!state.completedWeeks.includes(week.id)) {
+            state.completedWeeks.push(week.id);
+          }
+          let reward = week.xpRecompensa;
+          if (state.hardcore) reward *= 2;
+          state.xp += reward;
+          saveState();
+          renderProgress();
+          renderWeekList();
+          if (selectedWeekId === week.id) renderWeekDetail(week.id);
+        }
+      } else {
+        quizResultEl.textContent = `Você acertou ${correct}/${total} (${Math.round(
+          score
+        )}%). Ainda não foi suficiente. Revise os vídeos e PDFs e tente novamente.`;
+        quizResultEl.className = "quiz-result fail";
+      }
+    });
+
+    // -------------------------
+    // Botões principais
+    // -------------------------
+    btnIniciarEl.addEventListener("click", () => {
+      const available = weeks.find((w) => canAccessWeek(w.id) || isWeekCompleted(w.id)) || weeks[0];
+      selectedWeekId = available.id;
+      renderWeekList();
+      renderWeekDetail(selectedWeekId);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    btnResetEl.addEventListener("click", () => {
+      if (confirm("Deseja mesmo reiniciar toda a jornada (XP e progresso)?")) {
+        state = newState();
+        saveState();
+        selectedWeekId = null;
+        renderProgress();
+        renderWeekList();
+        mainPanelEl.innerHTML = `
+          <div class="main-header">
+            <div class="mission-week">Jornada reiniciada</div>
+            <div class="mission-title">Escolha uma semana na lateral</div>
+            <div class="mission-subtitle">
+              Seu progresso foi zerado. Use esta nova chance para refazer a campanha com ainda mais foco.
+            </div>
+          </div>
+        `;
+      }
+    });
+
+    btnHardcoreEl.addEventListener("click", () => {
+      state.hardcore = !state.hardcore;
+      saveState();
+      renderProgress();
+    });
+
+    if (heroNameInputEl) {
+      heroNameInputEl.addEventListener("input", () => {
+        state.playerName = heroNameInputEl.value.trim();
+        saveState();
+        renderProgress();
+      });
+    }
+
+    // -------------------------
+    // Inicialização
+    // -------------------------
+    function init() {
+      renderProgress();
+      renderWeekList();
+    }
+
+    init();
+  </script>
+</body>
+</html>
